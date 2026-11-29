@@ -4,17 +4,19 @@ version: "v0.4"
 project:
   name: "Three-block ADMM with an identity third block can fail to converge"
   description: >-
-    A Lean 4 proof of Theorem 2.1 of Xu and Wang (arXiv:2608.14396): on an explicit quadratic
-    program in six real variables, minimise ½xᵀQ₁x + ½yᵀQ₂y subject to x + y + z = b̄ and z ≥ 0,
-    with positive definite Q₁ and Q₂ and rational data, the direct extension of the alternating
-    direction method of multipliers (ADMM) to three blocks, with penalty parameter 1, has a
-    periodic sequence of minimal period 66 that is never at a fixed point of the sweep, so it does
-    not converge. A sweep is defined by its three minimisations; the closed forms of the steps,
-    with the uniqueness of each minimiser, are proved from that definition. The Lean kernel then
-    runs the 66 sweeps in exact rational arithmetic on a starting state whose coordinates have
-    numerators of about 1,140 digits, and checks that the 66 states are distinct. The data are
-    proved to be those of the paper's formulas, and the sign word and margin of the projections
-    stated in the theorem are checked as well.
+    A Lean 4 proof of Theorem 2.1 and Proposition 4.1 of Xu and Wang (arXiv:2608.14396), on the
+    direct extension of the alternating direction method of multipliers (ADMM) to three blocks,
+    with penalty parameter 1, for quadratic programs whose third constraint block is the identity.
+    On the first problem (six real variables, strongly convex quadratic first two blocks, all
+    constraint blocks the identity) the method has a periodic sequence of minimal period 66 that
+    is never at a fixed point of the sweep. On the second problem (nine real variables) there is
+    an open set of starting states from which every ADMM sequence converges, phase by phase, to a
+    cycle of minimal period 23, and so does not converge. A sweep is defined by its three
+    minimisations; the closed forms of the steps are proved from that definition. The Lean kernel
+    runs the sweeps in exact rational arithmetic, on numbers of up to about 1,900 digits. For the
+    open set it follows a whole ellipsoid of states at once, as affine forms with rational
+    coefficients, checks that the 69 projections of a period keep their signs on the ellipsoid, and
+    checks that the return map of a period contracts the ellipsoid.
   authors:
     - "David I. Goldstick"
   license: "Apache-2.0"
@@ -35,12 +37,14 @@ sources:
     location: "https://arxiv.org/abs/2608.14396"
     relationship: "formalizes"
     note: >-
-      Theorem 2.1, for the problem of equations (2.1) to (2.5), version v1. The paper says the
-      counterexample was constructed with Codex and GPT-5.6 Sol and checked in exact rational
-      arithmetic by Python programs in the authors' repository, and that its certificates have not
-      yet been translated into formal proofs. The periodic point used here was recomputed from the
-      paper's formulas; the authors' certificate files were not used and were not compared.
-      Sections 3 and 4 and Corollary A.1 are not included.
+      Theorem 2.1, for the problem of equations (2.1) to (2.5), and Proposition 4.1, for the
+      problem of (4.1) and (4.3); version v1. The paper says the first counterexample was
+      constructed with Codex and GPT-5.6 Sol and the second with Kimi Code and Kimi K3, that both
+      were checked in exact rational arithmetic by Python programs in the authors' repository, and
+      that its certificates have not yet been translated into formal proofs. The periodic points
+      used here were recomputed from the paper's formulas; the authors' certificate files were not
+      used and were not compared. The matrix P and the radius 1/4000 of the ellipsoid are those of
+      the paper's Appendix B.3. Section 3, Corollary 4.2 and Corollary A.1 are not included.
     license: "CC BY 4.0"
     author_endorsement: "not-contacted"
   - title: "The direct extension of ADMM for multi-block convex minimization problems is not necessarily convergent"
@@ -61,14 +65,16 @@ sources:
 
 status:
   scope: >-
-    Proves, for the one problem of the paper's equations (2.1) to (2.5): that Q₁ and Q₂ are
-    positive definite; that the problem has a solution, which is a fixed point of the sweep; that
-    every state has exactly one next state; that an ADMM sequence with an initial z ≥ 0 exists
-    that is periodic with minimal period 66 and never at a fixed point of the sweep; and that not
-    every ADMM sequence converges. Also proves that the data are those of the paper's formulas and
-    that the projections along the cycle have the sign word and the margin of the theorem. Does
-    not prove that the KKT point is unique, and says nothing about other starting points, other
-    penalty parameters, or the paper's Sections 3 and 4.
+    For the problem of the paper's (2.1) to (2.5): Q₁ and Q₂ are positive definite; the problem
+    has a solution, which is a fixed point of the sweep; every state has exactly one next state;
+    an ADMM sequence with an initial z ≥ 0 exists that is periodic with minimal period 66 and never
+    at a fixed point of the sweep; not every ADMM sequence converges; the data are those of the
+    paper's formulas, and the projections along the cycle have the sign word and the margin of the
+    theorem. For the problem of (4.1) and (4.3): the same first four statements, with period 23,
+    and an open set of states, containing states with z > 0, from which every ADMM sequence
+    converges phase by phase to the cycle and so has no limit. Does not prove that the KKT points
+    are unique, and says nothing about starting points outside the open set, other penalty
+    parameters, other orders of the blocks, or the paper's Section 3 and Corollaries 4.2 and A.1.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -79,12 +85,12 @@ automation:
       models: ["Claude Fable 5.2"]
       framework: "Claude Code"
       tool_setup: >-
-        The agent wrote the definitions of the problem and of the ADMM sweep, the proofs of the
-        closed forms of the three steps, the transfer from rational to real arithmetic, the Python
-        generator of the periodic point, the non-convergence argument and the statements,
-        compiling locally and iterating on errors.
+        The agent wrote the definitions of the two problems and of the ADMM sweep, the proofs of
+        the closed forms of the steps, the transfer from rational to real arithmetic, the symbolic
+        sweep on affine forms with its sign-margin and contraction checks, the Python generators,
+        the convergence arguments and the statements, compiling locally and iterating on errors.
       cost:
-        wall_time: "a few hours"
+        wall_time: "under an hour for each of the two problems"
         spend_usd: "subscription-based"
         hardware: "local machine (Apple M4, 10 cores, 32 GB)"
       prompting_notes: >-
@@ -98,25 +104,31 @@ automation:
 
 fidelity:
   divergences: >-
-    Vectors of ℝ² are pairs of reals with the inner product written out, and the 2×2 matrices Q₁
-    and Q₂ are given by their entries. The indicator function of the non-negative quadrant is not
-    used: the z-step is stated as a minimisation of the augmented Lagrangian over z ≥ 0, which is
-    the same thing. A sequence of states includes x⁰, which the method does not use. "Non-KKT" is
-    stated as: no state of the sequence is a fixed point of the sweep; the KKT point is proved to
-    be a fixed point, but not the only one. The sign word is stated for z + λ of each state,
-    which is proved to be the input of the projection that produced the state. Boundedness is not
-    stated separately; it follows from periodicity.
+    Vectors of ℝ² and ℝ³ are tuples of reals with the inner product written out, and matrices are
+    given by their entries. The indicator function of the non-negative orthant is not used: the
+    z-step is stated as a minimisation of the augmented Lagrangian over z ≥ 0, which is the same
+    thing. A sequence of states includes x⁰, which the method does not use. "Non-KKT" is stated
+    as: no state of the sequence is a fixed point of the sweep; the KKT point is proved to be a
+    fixed point, but not the only one. For Theorem 2.1 the sign word is stated for z + λ of each
+    state, which is proved to be the input of the projection that produced the state, and
+    boundedness is not stated separately. For Proposition 4.1 the paper's attracting set is an
+    ellipsoid of reduced initial states (y, z + λ); here the open set consists of the full states
+    (x, y, z, λ) whose first sweep lands in that ellipsoid, and convergence to the cycle is stated
+    for the full states at the times 23 n + j + 2. The contraction is proved with the factor 9/10
+    in the norm of the paper's matrix P, by a certificate that differs from the paper's (diagonal
+    dominance after a rational change of basis, in place of Sylvester's criterion).
 
 review:
   status: "self-assessed"
   reviewers:
     - "none"
   notes: >-
-    No independent human review yet. Before the formalization, a separately written Python program
-    in exact rational arithmetic reproduced the cycle from the paper's formulas. The kernel
-    confirms that 33 and 65 sweeps do not return to the start, that a perturbed starting state
-    does not return after 66 sweeps, that a wrong sign word is rejected, and that the KKT point is
-    not among the 66 states.
+    No independent human review yet. Before each formalization, a separately written Python program
+    in exact rational arithmetic reproduced the cycle from the paper's formulas, and for the second
+    problem the paper's sign margins, the leading minors of P and the Lyapunov inequality. The
+    kernel confirms that the checks can fail: shorter runs do not return to the start, perturbed
+    or wrong inputs are rejected, a wrong sign word fails the margin check, the identity matrix
+    fails the contraction check, and the KKT points are not on the cycles or in the open set.
 
 alignment:
   namespace: "ThreeBlockADMM"
@@ -129,6 +141,12 @@ alignment:
     - {source: "arXiv:2608.14396, Section 2.1, the iteration is single-valued", lean: "ThreeBlockADMM.isStep_unique", module: "ThreeBlockADMM.Main", status: "proved", note: ""}
     - {source: "arXiv:2608.14396, (2.2), the subproblems have minimisers", lean: "ThreeBlockADMM.exists_isStep", module: "ThreeBlockADMM.Main", status: "proved", note: ""}
     - {source: "arXiv:2608.14396, (2.7), sign word and margin", lean: "ThreeBlockADMM.orbit_signs", module: "ThreeBlockADMM.Paper", status: "proved", note: "Not among the Challenge statements, since it refers to the 1,140-digit starting state."}
+    - {source: "arXiv:2608.14396, Proposition 4.1 (ii)", lean: "ThreeBlockADMM.Attract.exists_periodic_isADMMSeq", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Minimal period 23, from an initial z ≥ 0, never at a fixed point of the sweep."}
+    - {source: "arXiv:2608.14396, Proposition 4.1 (iii), nonconvergence", lean: "ThreeBlockADMM.Attract.exists_open_not_tendsto", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "An open set of full states, containing states with z > 0."}
+    - {source: "arXiv:2608.14396, Proposition 4.1 (iii), attraction", lean: "ThreeBlockADMM.Attract.exists_attracting_cycle", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Phasewise convergence to the cycle from every state of the open set."}
+    - {source: "arXiv:2608.14396, Proposition 4.1, positive definite Hessians", lean: "ThreeBlockADMM.Attract.Qx_pos", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Also Qy_pos."}
+    - {source: "arXiv:2608.14396, Proposition 4.1 (i), the KKT point", lean: "ThreeBlockADMM.Attract.exists_solution", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Existence and optimality; uniqueness is not proved."}
+    - {source: "arXiv:2608.14396, Section 1.1, the subproblems have unique minimisers", lean: "ThreeBlockADMM.Attract.isStep_unique", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Also exists_isStep."}
 
 acknowledgements: >-
   Kenan Xu and Xiangfeng Wang for the counterexample and for stating the problem data by exact

@@ -8,7 +8,15 @@
     "ThreeBlockADMM.exists_isStep",
     "ThreeBlockADMM.isStep_unique",
     "ThreeBlockADMM.exists_periodic_isADMMSeq",
-    "ThreeBlockADMM.not_forall_isADMMSeq_tendsto"
+    "ThreeBlockADMM.not_forall_isADMMSeq_tendsto",
+    "ThreeBlockADMM.Attract.Qx_pos",
+    "ThreeBlockADMM.Attract.Qy_pos",
+    "ThreeBlockADMM.Attract.exists_solution",
+    "ThreeBlockADMM.Attract.exists_isStep",
+    "ThreeBlockADMM.Attract.isStep_unique",
+    "ThreeBlockADMM.Attract.exists_periodic_isADMMSeq",
+    "ThreeBlockADMM.Attract.exists_open_not_tendsto",
+    "ThreeBlockADMM.Attract.exists_attracting_cycle"
   ],
   "permitted_axioms": [
     "propext",
