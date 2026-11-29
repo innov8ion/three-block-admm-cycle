@@ -41,17 +41,21 @@ set_option maxRecDepth 100000 in
 /-- The 23 states of one period are distinct. -/
 theorem orbit_nodup : orbit.Nodup := by decide +kernel
 
+/-- The affine forms around `s0` after each sweep of one period. -/
+def chain : List (LV × LV) := scanS word (idS s0)
+
 set_option maxRecDepth 100000 in
 /-- The sign margins hold along the word. -/
-theorem run_check : checkRun word (idS s0) = true := by decide +kernel
+theorem run_check : checkChain word (idS s0) chain = true := by decide +kernel
 
 set_option maxRecDepth 100000 in
 /-- The affine forms return to `s0`. -/
-theorem run_const : constQ (runS word (idS s0)) = s0 := by decide +kernel
+theorem run_const : constQ (chain.getLastD (idS s0)) = s0 := by decide +kernel
 
 set_option maxRecDepth 100000 in
 /-- The return map contracts the ellipsoid. -/
-theorem run_contract : contractOK (linM (runS word (idS s0))) = true := by decide +kernel
+theorem run_contract : contractOK (linM (chain.getLastD (idS s0))) = true := by
+  decide +kernel
 
 set_option maxRecDepth 100000 in
 /-- At the start of a period the first coordinate of `t` is at least `1/20` on the ellipsoid. -/
@@ -60,11 +64,13 @@ theorem phase0_margin : (1 / 20 : ℚ) ≤ (idS s0).2.1.1 ∧
 
 set_option maxRecDepth 100000 in
 /-- The sign margins hold along the first five sweeps of a period. -/
-theorem run_check5 : checkRun (word.take 5) (idS s0) = true := by decide +kernel
+theorem run_check5 : checkChain (word.take 5) (idS s0) (chain.take 5) = true := by
+  decide +kernel
 
 set_option maxRecDepth 100000 in
 /-- After five sweeps of a period the first coordinate of `t` is negative on the ellipsoid. -/
-theorem phase5_margin : MarginOK false (runS (word.take 5) (idS s0)).2.1 := by decide +kernel
+theorem phase5_margin : MarginOK false ((chain.take 5).getLastD (idS s0)).2.1 := by
+  decide +kernel
 
 /-- A starting state with `z > 0` whose first sweep lands in the ellipsoid: the state before `w0`
 on the cycle, with `1/1000` added to each coordinate of `z`. -/

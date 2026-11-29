@@ -109,33 +109,37 @@ theorem evalS_idS (e : E) (s : Q6) : evalS e (idS s) = toE s + e := by
 
 /-! ### Periods -/
 
-/-- **One period.** If the sign margins hold along `word` and the affine forms return to the
-constants `s0`, the reduced state `s0 + e` is mapped to `s0 + M e` by the sweeps of the word. -/
-theorem block {s0 : Q6} {word : List Sig} (h1 : checkRun word (idS s0) = true)
-    (h2 : constQ (runS word (idS s0)) = s0) {e : E} (he : pform e ≤ (rho : ℝ)) :
-    redStep^[word.length] (toE s0 + e) = toE s0 + applyM (linM (runS word (idS s0))) e := by
-  rw [← evalS_idS, run_sound word _ h1 e he, evalS_eq, h2]
+/-- **One period.** If the sign margins hold along `word`, with the affine forms listed in
+`chain`, and the last ones have the constants `s0`, the reduced state `s0 + e` is mapped to
+`s0 + M e` by the sweeps of the word. -/
+theorem block {s0 : Q6} {word : List Sig} {chain : List (LV × LV)}
+    (h1 : checkChain word (idS s0) chain = true)
+    (h2 : constQ (chain.getLastD (idS s0)) = s0) {e : E} (he : pform e ≤ (rho : ℝ)) :
+    redStep^[word.length] (toE s0 + e) = toE s0 + applyM (linM (chain.getLastD (idS s0))) e := by
+  rw [← evalS_idS, chain_sound word _ chain h1 e he, evalS_eq, h2]
 
 /-- **Every period**, with the contraction: the ellipsoid is invariant. -/
-theorem blocks {s0 : Q6} {word : List Sig} (h1 : checkRun word (idS s0) = true)
-    (h2 : constQ (runS word (idS s0)) = s0) (h3 : contractOK (linM (runS word (idS s0))) = true)
+theorem blocks {s0 : Q6} {word : List Sig} {chain : List (LV × LV)}
+    (h1 : checkChain word (idS s0) chain = true)
+    (h2 : constQ (chain.getLastD (idS s0)) = s0)
+    (h3 : contractOK (linM (chain.getLastD (idS s0))) = true)
     {e : E} (he : pform e ≤ (rho : ℝ)) (n : ℕ) :
     redStep^[word.length * n] (toE s0 + e) =
-        toE s0 + (applyM (linM (runS word (idS s0))))^[n] e ∧
-      pform ((applyM (linM (runS word (idS s0))))^[n] e) ≤ (9 / 10 : ℝ) ^ n * pform e := by
+        toE s0 + (applyM (linM (chain.getLastD (idS s0))))^[n] e ∧
+      pform ((applyM (linM (chain.getLastD (idS s0))))^[n] e) ≤ (9 / 10 : ℝ) ^ n * pform e := by
   induction n with
   | zero => simp
   | succ n ih =>
     obtain ⟨ih1, ih2⟩ := ih
     have hp := pform_nonneg e
-    have hle : pform ((applyM (linM (runS word (idS s0))))^[n] e) ≤ (rho : ℝ) := by
+    have hle : pform ((applyM (linM (chain.getLastD (idS s0))))^[n] e) ≤ (rho : ℝ) := by
       have : (9 / 10 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
       nlinarith
     constructor
     · rw [Nat.mul_succ, Nat.add_comm, Function.iterate_add_apply, ih1, block h1 h2 hle,
         Function.iterate_succ_apply']
     · rw [Function.iterate_succ_apply', pow_succ]
-      have := contract_sound _ h3 ((applyM (linM (runS word (idS s0))))^[n] e)
+      have := contract_sound _ h3 ((applyM (linM (chain.getLastD (idS s0))))^[n] e)
       nlinarith
 
 /-! ### Continuity -/

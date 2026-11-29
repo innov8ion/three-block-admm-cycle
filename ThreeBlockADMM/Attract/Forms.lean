@@ -16,8 +16,9 @@ rational computation (`stepS`, `redStep_evalS`), which the kernel can carry out.
 
 The signs are known on the ellipsoid `eᵀPe < ρ` of the paper (`pform`, `rho`): by the
 Cauchy–Schwarz inequality for `P`, an affine form `c + a·e` keeps the sign of `c` there when
-`(a P⁻¹ aᵀ) ρ < c²` (`MarginOK`, `margin_sound`). `checkRun` checks this along a word of sign
-patterns, and `run_sound` concludes that the sweeps follow the affine forms.
+`(a P⁻¹ aᵀ) ρ < c²` (`MarginOK`, `margin_sound`). `checkChain` checks this along a word of sign
+patterns, together with a list of the affine forms after each sweep, and `chain_sound` concludes
+that the sweeps follow the affine forms.
 -/
 
 @[expose] public section
@@ -292,23 +293,46 @@ theorem checkStep_sound {σ : Sig} {S : LV × LV} (h : checkStep σ S = true) {e
   · simp only [map3]
     split_ifs at a3 ⊢ <;> exact a3.le
 
-/-- The affine forms after the sweeps of a word of sign patterns. -/
-def runS (word : List Sig) (S : LV × LV) : LV × LV := word.foldl (fun S σ => stepS σ S) S
+/-- The affine forms after each sweep of a word of sign patterns: the first entry is the state after
+the first sweep. Only evaluated by the kernel. -/
+def scanS : List Sig → LV × LV → List (LV × LV)
+  | [], _ => []
+  | σ :: w, S => stepS σ S :: scanS w (stepS σ S)
 
-/-- Along the word, the coordinates of `t` keep the prescribed signs on the ellipsoid. -/
-def checkRun : List Sig → LV × LV → Bool
-  | [], _ => true
-  | σ :: w, S => checkStep σ S && checkRun w (stepS σ S)
+instance : DecidableEq LF := inferInstanceAs (DecidableEq (ℚ × (ℚ × ℚ × ℚ) × (ℚ × ℚ × ℚ)))
 
-/-- **The sweeps follow the affine forms** on the ellipsoid, along a checked word. -/
-theorem run_sound : ∀ (word : List Sig) (S : LV × LV), checkRun word S = true → ∀ e : E,
-    pform e ≤ (rho : ℝ) → redStep^[word.length] (evalS e S) = evalS e (runS word S)
-  | [], _, _, _, _ => rfl
-  | σ :: w, S, h, e, he => by
-    simp only [checkRun, Bool.and_eq_true] at h
-    rw [List.length_cons, Function.iterate_succ_apply, redStep_evalS e σ S (checkStep_sound h.1 he),
-      run_sound w _ h.2 e he]
-    rfl
+instance : DecidableEq LV := inferInstanceAs (DecidableEq (LF × LF × LF))
+
+instance : DecidableEq (LV × LV) := inferInstanceAs (DecidableEq (LV × LV))
+
+/-- `chain` lists the affine forms after each sweep of the word started at `S`, and along the word
+the coordinates of `t` keep the prescribed signs on the ellipsoid. -/
+def checkChain : List Sig → LV × LV → List (LV × LV) → Bool
+  | [], _, [] => true
+  | [], _, _ :: _ => false
+  | _ :: _, _, [] => false
+  | σ :: w, S, S' :: rest => checkStep σ S && (decide (stepS σ S = S') && checkChain w S' rest)
+
+/-- **The sweeps follow the affine forms** on the ellipsoid, along a checked chain: after the
+sweeps of the word, the state is given by the last entry of the chain. -/
+theorem chain_sound (word : List Sig) : ∀ (S : LV × LV) (chain : List (LV × LV)),
+    checkChain word S chain = true → ∀ e : E, pform e ≤ (rho : ℝ) →
+      redStep^[word.length] (evalS e S) = evalS e (chain.getLastD S) := by
+  induction word with
+  | nil =>
+    intro S chain h e _
+    cases chain with
+    | nil => rw [List.getLastD_nil, List.length_nil, Function.iterate_zero_apply]
+    | cons S' rest => simp only [checkChain, Bool.false_eq_true] at h
+  | cons σ w ih =>
+    intro S chain h e he
+    cases chain with
+    | nil => simp only [checkChain, Bool.false_eq_true] at h
+    | cons S' rest =>
+      simp only [checkChain, Bool.and_eq_true, decide_eq_true_eq] at h
+      obtain ⟨h1, h2, h3⟩ := h
+      rw [List.getLastD_cons, List.length_cons, Function.iterate_succ_apply,
+        redStep_evalS e σ S (checkStep_sound h1 he), h2, ih S' rest h3 e he]
 
 end ThreeBlockADMM.Attract
 

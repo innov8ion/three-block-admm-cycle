@@ -196,7 +196,7 @@ theorem castSt_wstar_mem : castSt wstar ∈ U := by
 theorem word_length : word.length = 23 := by decide
 
 /-- The linear part of the return map of one period. -/
-def retM : Mat6 := linM (runS word (idS s0))
+def retM : Mat6 := linM (chain.getLastD (idS s0))
 
 /-- **The periods of a sequence started in `U`.** Its reduced state at the start of the `n`-th
 period is `s0 + Mⁿ e0`, and `Mⁿ e0` tends to `0` geometrically in the `P`-norm. -/
@@ -237,10 +237,10 @@ theorem not_tendsto_of_mem_U {w : ℕ → State} (hw : IsADMMSeq w) (h0 : w 0 �
   have hz5 : ∀ n, (w (23 * n + 5 + 1)).2.2.1.1 = 0 := by
     intro n
     have hred5 : red (w (23 * n + 5 + 1)) =
-        evalS ((applyM retM)^[n] e0) (runS (word.take 5) (idS s0)) := by
+        evalS ((applyM retM)^[n] e0) ((chain.take 5).getLastD (idS s0)) := by
       rw [red_seq_add hstep, (hper n).1, ← evalS_idS]
       have h5 : (word.take 5).length = 5 := by decide
-      have := run_sound (word.take 5) _ run_check5 _ (hle n)
+      have := chain_sound (word.take 5) _ (chain.take 5) run_check5 _ (hle n)
       rw [h5] at this
       exact this
     have ht := margin_sound phase5_margin (hle n)

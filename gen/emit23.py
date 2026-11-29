@@ -155,19 +155,21 @@ with open(os.path.join(out, "Orbit.lean"), "w") as f:
             "theorem stepQ_iterate_w0 : stepQ^[23] w0 = w0 := by decide +kernel\n\n")
     f.write(K + "/-- The 23 states of one period are distinct. -/\n"
             "theorem orbit_nodup : orbit.Nodup := by decide +kernel\n\n")
+    f.write("/-- The affine forms around `s0` after each sweep of one period. -/\n"
+            "def chain : List (LV × LV) := scanS word (idS s0)\n\n")
     f.write(K + "/-- The sign margins hold along the word. -/\n"
-            "theorem run_check : checkRun word (idS s0) = true := by decide +kernel\n\n")
+            "theorem run_check : checkChain word (idS s0) chain = true := by decide +kernel\n\n")
     f.write(K + "/-- The affine forms return to `s0`. -/\n"
-            "theorem run_const : constQ (runS word (idS s0)) = s0 := by decide +kernel\n\n")
+            "theorem run_const : constQ (chain.getLastD (idS s0)) = s0 := by decide +kernel\n\n")
     f.write(K + "/-- The return map contracts the ellipsoid. -/\n"
-            "theorem run_contract : contractOK (linM (runS word (idS s0))) = true := by decide +kernel\n\n")
+            "theorem run_contract : contractOK (linM (chain.getLastD (idS s0))) = true := by\n  decide +kernel\n\n")
     f.write(K + "/-- At the start of a period the first coordinate of `t` is at least `1/20` on the ellipsoid. -/\n"
             "theorem phase0_margin : (1 / 20 : ℚ) ≤ (idS s0).2.1.1 ∧\n"
             "    kappaQ (idS s0).2.1.2 * rho ≤ ((idS s0).2.1.1 - 1 / 20) ^ 2 := by decide +kernel\n\n")
     f.write(K + "/-- The sign margins hold along the first five sweeps of a period. -/\n"
-            "theorem run_check5 : checkRun (word.take 5) (idS s0) = true := by decide +kernel\n\n")
+            "theorem run_check5 : checkChain (word.take 5) (idS s0) (chain.take 5) = true := by\n  decide +kernel\n\n")
     f.write(K + "/-- After five sweeps of a period the first coordinate of `t` is negative on the ellipsoid. -/\n"
-            "theorem phase5_margin : MarginOK false (runS (word.take 5) (idS s0)).2.1 := by decide +kernel\n\n")
+            "theorem phase5_margin : MarginOK false ((chain.take 5).getLastD (idS s0)).2.1 := by\n  decide +kernel\n\n")
     f.write("/-- A starting state with `z > 0` whose first sweep lands in the ellipsoid: the state before `w0`\n"
             "on the cycle, with `1/1000` added to each coordinate of `z`. -/\n"
             "def wstar : StateQ :=\n  (0, (stepQ^[22] w0).2.1, (stepQ^[22] w0).2.2.1 + (1 / 1000, 1 / 1000, 1 / 1000),\n"
