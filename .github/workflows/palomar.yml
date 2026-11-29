@@ -1,8 +1,15 @@
 name: Palomar checks
 
 # Adapted from PalomarRegistry/PalomarTemplate's CI: source requirements,
-# metadata, a full build, and `lake comparator` (Lean's kernel plus the
-# toolchain's bundled NanoDa and con-ron kernels) in its bubblewrap sandbox.
+# metadata, a full build, and `lake comparator` in its bubblewrap sandbox.
+#
+# Required: Lean's kernel and the toolchain's bundled NanoDa kernel, the two
+# that the Palomar registry requires. Attempted, with a time limit: the
+# toolchain's bundled con-ron kernel, which Palomar treats as optional. con-ron
+# does not accelerate gcd on large numbers, and the second problem's kernel
+# checks work on fractions of about 1,900 digits, so it does not finish here in
+# a practical time. Running out of time does not fail the run; a rejection or
+# any other error from that job does. Its outcome is in the job's summary.
 
 on:
   push:
@@ -45,9 +52,9 @@ jobs:
           build: true
 
   comparator:
-    name: Check statement against solution
+    name: Check statement against solution (Lean kernel and NanoDa)
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -62,5 +69,38 @@ jobs:
           sudo apt-get update -qq >/dev/null
           sudo apt-get install -y -qq bubblewrap >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Run the toolchain's lake comparator
-        run: ./scripts/verify-comparator.sh
+      - name: Run the toolchain's lake comparator with NanoDa
+        run: ./scripts/verify-comparator.sh --kernels nanoda
+
+  con-ron:
+    name: Attempt the con-ron kernel (time-limited, optional on Palomar)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements before builds
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Install bubblewrap for lake comparator's sandbox
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Run the toolchain's lake comparator with con-ron, for at most 45 minutes
+        run: |
+          set +e
+          timeout --kill-after=60s 45m ./scripts/verify-comparator.sh --kernels con-ron
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "con-ron: accepted." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "con-ron: did not finish within 45 minutes. This is not counted as a failure; see the comment at the top of the workflow." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "con-ron: lake comparator exited with status $status. See the log." >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi

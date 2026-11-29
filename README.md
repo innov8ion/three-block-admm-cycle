@@ -134,6 +134,13 @@ lake build
 
 On an Apple M4 the project's own modules build in about a minute; the two generated modules with the kernel checks take about 4 and 11 seconds.
 
+`lake comparator` replays the proof through Lean's kernel and through the toolchain's two independent kernels, NanoDa and con-ron. The Palomar registry requires Lean's kernel and NanoDa and treats con-ron as optional. This repository's CI does the same: one job requires Lean's kernel and NanoDa, and a second job gives con-ron 45 minutes and reports the outcome without failing the run if the time runs out. con-ron is slow on greatest common divisors of large numbers, and the kernel checks of the second problem reduce fractions of about 1,900 digits at every step, so it is not expected to finish. To run one kernel at a time:
+
+```sh
+./scripts/verify-comparator.sh --kernels nanoda
+./scripts/verify-comparator.sh --kernels con-ron
+```
+
 To regenerate the generated modules:
 
 ```sh
