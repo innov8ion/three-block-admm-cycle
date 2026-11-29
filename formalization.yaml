@@ -4,14 +4,16 @@ version: "v0.4"
 project:
   name: "Three-block ADMM with an identity third block can fail to converge"
   description: >-
-    A Lean 4 proof of Theorem 2.1 and Proposition 4.1 of Xu and Wang (arXiv:2608.14396), on the
+    A Lean 4 proof of Theorem 2.1, Proposition 4.1 and Corollary 4.2 of Xu and Wang
+    (arXiv:2608.14396), on the
     direct extension of the alternating direction method of multipliers (ADMM) to three blocks,
     with penalty parameter 1, for quadratic programs whose third constraint block is the identity.
     On the first problem (six real variables, strongly convex quadratic first two blocks, all
     constraint blocks the identity) the method has a periodic sequence of minimal period 66 that
     is never at a fixed point of the sweep. On the second problem (nine real variables) there is
     an open set of starting states from which every ADMM sequence converges, phase by phase, to a
-    cycle of minimal period 23, and so does not converge. A sweep is defined by its three
+    cycle of minimal period 23, and so does not converge; the same holds after the change of
+    variables that makes all three constraint blocks the identity (Corollary 4.2). A sweep is defined by its three
     minimisations; the closed forms of the steps are proved from that definition. The Lean kernel
     runs the sweeps in exact rational arithmetic, on numbers of up to about 1,900 digits. For the
     open set it follows a whole ellipsoid of states at once, as affine forms with rational
@@ -44,7 +46,7 @@ sources:
       that its certificates have not yet been translated into formal proofs. The periodic points
       used here were recomputed from the paper's formulas; the authors' certificate files were not
       used and were not compared. The matrix P and the radius 1/4000 of the ellipsoid are those of
-      the paper's Appendix B.3. Section 3, Corollary 4.2 and Corollary A.1 are not included.
+      the paper's Appendix B.3. Corollary 4.2 is included. Section 3 and Corollary A.1 are not.
     license: "CC BY 4.0"
     author_endorsement: "not-contacted"
   - title: "The direct extension of ADMM for multi-block convex minimization problems is not necessarily convergent"
@@ -72,9 +74,11 @@ status:
     paper's formulas, and the projections along the cycle have the sign word and the margin of the
     theorem. For the problem of (4.1) and (4.3): the same first four statements, with period 23,
     and an open set of states, containing states with z > 0, from which every ADMM sequence
-    converges phase by phase to the cycle and so has no limit. Does not prove that the KKT points
-    are unique, and says nothing about starting points outside the open set, other penalty
-    parameters, other orders of the blocks, or the paper's Section 3 and Corollaries 4.2 and A.1.
+    converges phase by phase to the cycle and so has no limit; and the same statements for that
+    problem in the variables u = A x, w = B y, in which all three constraint blocks are the
+    identity. Does not prove that the KKT points are unique, and says nothing about starting
+    points outside the open set, other penalty parameters, other orders of the blocks, or the
+    paper's Section 3 and Corollary A.1.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -144,6 +148,7 @@ alignment:
     - {source: "arXiv:2608.14396, Proposition 4.1 (ii)", lean: "ThreeBlockADMM.Attract.exists_periodic_isADMMSeq", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Minimal period 23, from an initial z ≥ 0, never at a fixed point of the sweep."}
     - {source: "arXiv:2608.14396, Proposition 4.1 (iii), nonconvergence", lean: "ThreeBlockADMM.Attract.exists_open_not_tendsto", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "An open set of full states, containing states with z > 0."}
     - {source: "arXiv:2608.14396, Proposition 4.1 (iii), attraction", lean: "ThreeBlockADMM.Attract.exists_attracting_cycle", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Phasewise convergence to the cycle from every state of the open set."}
+    - {source: "arXiv:2608.14396, Corollary 4.2", lean: "ThreeBlockADMM.Attract.exists_attracting_cycleI", module: "ThreeBlockADMM.Attract.Identity", status: "proved", note: "The attracting cycle for the problem with three identity blocks; also exists_open_not_tendstoI, exists_periodic_isADMMSeqI, exists_solutionI, QxI_pos, QyI_pos, exists_isStepI, isStepI_unique."}
     - {source: "arXiv:2608.14396, Proposition 4.1, positive definite Hessians", lean: "ThreeBlockADMM.Attract.Qx_pos", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Also Qy_pos."}
     - {source: "arXiv:2608.14396, Proposition 4.1 (i), the KKT point", lean: "ThreeBlockADMM.Attract.exists_solution", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Existence and optimality; uniqueness is not proved."}
     - {source: "arXiv:2608.14396, Section 1.1, the subproblems have unique minimisers", lean: "ThreeBlockADMM.Attract.isStep_unique", module: "ThreeBlockADMM.Attract.Main", status: "proved", note: "Also exists_isStep."}

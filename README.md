@@ -1,6 +1,6 @@
 # Three-block ADMM with an identity third block can fail to converge, in Lean 4
 
-A machine-checked Lean 4 proof of Theorem 2.1 and Proposition 4.1 of Kenan Xu and Xiangfeng Wang, [*AI-Assisted Discovery and Construction of a Counterexample to the Convergence of Three-Block ADMM with the Identity Matrix as Its Third Constraint Block*](https://arxiv.org/abs/2608.14396) (arXiv:2608.14396, 2026).
+A machine-checked Lean 4 proof of Theorem 2.1, Proposition 4.1 and Corollary 4.2 of Kenan Xu and Xiangfeng Wang, [*AI-Assisted Discovery and Construction of a Counterexample to the Convergence of Three-Block ADMM with the Identity Matrix as Its Third Constraint Block*](https://arxiv.org/abs/2608.14396) (arXiv:2608.14396, 2026).
 
 The alternating direction method of multipliers (ADMM) converges for two blocks of variables. Its direct extension to three blocks can diverge (Chen, He, Ye and Yuan, 2016), but, as Xu and Wang note, the examples of that paper do not have the identity as the third block of the constraint. That case arises whenever an inequality constraint is rewritten with a slack variable, and Xu and Wang say it was unresolved. Xu and Wang give a quadratic program
 
@@ -8,7 +8,7 @@ The alternating direction method of multipliers (ADMM) converges for two blocks 
 
 with x, y, z in ℝ², positive definite Q₁ and Q₂, and rational data, on which the method with penalty parameter 1 has a periodic sequence of minimal period 66 that never reaches the solution. So the method can fail to converge even when the first two objective blocks are strongly convex quadratics and every block of the constraint is the identity.
 
-Version 1.1.0 adds the paper's Proposition 4.1: a second quadratic program, in ℝ³, on which a cycle of period 23 **attracts every sequence started in an open set of states**. So the failure is not confined to one starting point.
+Version 1.1.0 adds the paper's Proposition 4.1 and Corollary 4.2: a second quadratic program, in ℝ³, on which a cycle of period 23 **attracts every sequence started in an open set of states**, also after a change of variables that makes all three constraint blocks the identity. So the failure is not confined to one starting point.
 
 ```lean
 -- F x = ½ xᵀQ₁x,  G y = ½ yᵀQ₂y,  res x y z = x + y + z - b̄
@@ -57,6 +57,8 @@ theorem Attract.exists_attracting_cycle :
 
 In words: there is an open set `U` of states `(x, y, z, λ)` in ℝ¹², containing states with `z > 0`, such that no ADMM sequence started in `U` converges; each of them converges, phase by phase, to one ADMM sequence of minimal period 23. Six more theorems (`Qx_pos`, `Qy_pos`, `exists_solution`, `exists_isStep`, `isStep_unique`, `exists_periodic_isADMMSeq`) play the same role as for the first problem.
 
+**With three identity blocks.** In the variables `u = A x` and `w = B y` the same problem reads `minimise F(A⁻¹u) + G(B⁻¹w) subject to u + w + z = b, z ≥ 0`, with every constraint block the identity. `FI`, `GI`, `IsStepI` and `IsADMMSeqI` are its objective blocks, sweep and sequences, and the eight theorems hold for it under the names `exists_open_not_tendstoI`, `exists_attracting_cycleI`, and so on (the paper's Corollary 4.2).
+
 ## What is new, and what is not
 
 - **The counterexamples are Xu and Wang's.** The paper says the first was constructed with Codex and GPT-5.6 Sol and the second with Kimi Code and Kimi K3, and that both were checked in exact rational arithmetic by Python programs that accompany it.
@@ -65,7 +67,8 @@ In words: there is an open set `U` of states `(x, y, z, λ)` in ℝ¹², contain
 - **The periodic point is recomputed.** `gen/consts.py` builds the data from the paper's formulas (2.3) to (2.5) and solves for the fixed point of the 66-sweep map; nothing is copied from the authors' certificate files, and the result was not compared with them. The Lean kernel then runs the 66 sweeps, so the generator is not trusted.
 - **The remaining claims of Theorem 2.1 are proved as well:** the sign word (00)²(01)⁶⁴ of the projections and the margin of more than 1/1000 (`orbit_signs`). Boundedness follows from periodicity and is not stated separately.
 - **Proposition 4.1 is proved in full for the second problem** (v1.1.0): the cycle of period 23, an open set of starting states, and convergence to the cycle from every one of them. The paper states the attraction for *reduced* initial states `(y, z + λ)` in an ellipsoid; here the open set is a set of full states `(x, y, z, λ)`, namely those whose first sweep lands in that ellipsoid, and it is shown to contain states with `z > 0`. The periodic point, the factorisation of the paper's matrix `P` and the certificate of contraction were recomputed; the matrix `P` and the radius 1/4000 of the ellipsoid are the paper's.
-- **Not included:** uniqueness of the KKT points; Section 3 (multiplier relaxation); Corollary 4.2 (the change of variables that turns the second problem, whose `A` and `B` are not the identity, into one with three identity blocks); Corollary A.1 (persistence under perturbation of the data).
+- **Corollary 4.2 is proved as well:** the change of variables `(x, y, z, λ) ↦ (A x, B y, z, λ)` maps sweeps to sweeps and is a homeomorphism, so the open set and the convergence carry over to the problem with three identity blocks.
+- **Not included:** uniqueness of the KKT points; Section 3 (multiplier relaxation); Corollary A.1 (persistence under perturbation of the data).
 - **Scope of the conclusions.** For the first problem the theorems concern one starting point. For the second they concern the open set `U`; they say nothing about starting points outside it, and nothing about other penalty parameters or other orders of the blocks.
 
 ## How the proof works
@@ -85,6 +88,7 @@ In words: there is an open set `U` of states `(x, y, z, λ)` in ℝ¹², contain
 4. **Sign margins.** On the ellipsoid `eᵀPe < 1/4000`, an affine form `c + a·e` keeps the sign of `c` when `(a P⁻¹ aᵀ)/4000 < c²`, by the Cauchy–Schwarz inequality for `P`. The kernel checks this for the 69 projections of one period, along the paper's sign word (4.2).
 5. **Return and contraction** (`Lyapunov.lean`, `Dominance.lean`, `Contract.lean`). After 23 sweeps the affine forms have the constants they started with, so the period maps `s0 + e` to `s0 + M e`. The kernel checks that `(9/10) TᵀPT − (MT)ᵀP(MT)` is diagonally dominant for a small rational matrix `T`, which gives `(M e)ᵀP(M e) ≤ (9/10) eᵀPe`: the ellipsoid is invariant and the perturbation tends to 0.
 6. **Non-convergence** (`Attract/Main.lean`). In the ellipsoid, the first coordinate of `z` is at least 1/20 at the start of each period and 0 five sweeps later, so the sequence has no limit. The open set `U` is the preimage of the ellipsoid under the first sweep, which is continuous.
+7. **Three identity blocks** (`Attract/Identity.lean`). `A` and `B` are invertible, with explicit rational inverses, and the augmented Lagrangian of the transformed problem at `(A x, B y, z, λ)` is that of the original problem at `(x, y, z, λ)`. So the sweeps correspond, and every theorem transfers.
 
 The numbers of this part have about 1,900 digits. All of its kernel checks together take about 11 seconds.
 
@@ -99,7 +103,7 @@ The numbers of this part have about 1,900 digits. All of its kernel checks toget
 
 | Path | Contents |
 | --- | --- |
-| `Challenge.lean` | The statements to audit: the definitions and the fifteen theorems, Mathlib imports only |
+| `Challenge.lean` | The statements to audit: the definitions and the 23 theorems, Mathlib imports only |
 | `Solution.lean` | Re-exports the proved theorems; `comparator.json` checks them against `Challenge.lean` |
 | `ThreeBlockADMM/Defs.lean` | The problem, the augmented Lagrangian, `IsStep`, `IsADMMSeq` |
 | `ThreeBlockADMM/Quadratic.lean` | Minimisers of a positive definite quadratic in two variables, and the projection onto `[0, ∞)` |
@@ -113,6 +117,7 @@ The numbers of this part have about 1,900 digits. All of its kernel checks toget
 | `ThreeBlockADMM/Attract/Lyapunov.lean`, `Contract.lean`, `Cycle.lean` | Quadratic forms of rational matrices, the contraction check, one period and all periods |
 | `ThreeBlockADMM/Attract/Consts.lean`, `Dominance.lean`, `Orbit.lean` | Generated: the inverse matrices, the diagonal dominance lemma, the periodic point and the kernel checks |
 | `ThreeBlockADMM/Attract/Main.lean` | The eight theorems for the second problem |
+| `ThreeBlockADMM/Attract/IdentityDefs.lean`, `Identity.lean` | The second problem with three identity blocks, and the same eight theorems for it |
 | `gen/consts.py`, `gen/emit.py` | The generator of `Orbit.lean` |
 | `gen/consts23.py`, `gen/emit23.py` | The generator of the three generated modules of `Attract` |
 | `formalization.yaml` | Sources, authorship and AI use, in the [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) format |

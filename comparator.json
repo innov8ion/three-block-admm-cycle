@@ -16,7 +16,15 @@
     "ThreeBlockADMM.Attract.isStep_unique",
     "ThreeBlockADMM.Attract.exists_periodic_isADMMSeq",
     "ThreeBlockADMM.Attract.exists_open_not_tendsto",
-    "ThreeBlockADMM.Attract.exists_attracting_cycle"
+    "ThreeBlockADMM.Attract.exists_attracting_cycle",
+    "ThreeBlockADMM.Attract.QxI_pos",
+    "ThreeBlockADMM.Attract.QyI_pos",
+    "ThreeBlockADMM.Attract.exists_solutionI",
+    "ThreeBlockADMM.Attract.exists_isStepI",
+    "ThreeBlockADMM.Attract.isStepI_unique",
+    "ThreeBlockADMM.Attract.exists_periodic_isADMMSeqI",
+    "ThreeBlockADMM.Attract.exists_open_not_tendstoI",
+    "ThreeBlockADMM.Attract.exists_attracting_cycleI"
   ],
   "permitted_axioms": [
     "propext",
