@@ -150,7 +150,7 @@ python3 gen/emit23.py ThreeBlockADMM/Attract
 
 ## How to cite
 
-Goldstick, D. I. (2026). *Lean 4 Verification of Xu and Wang's Counterexample to the Convergence of Three-Block ADMM with an Identity Third Block*. Zenodo. https://doi.org/10.5281/zenodo.24642193 (all versions; v1.0.0, with the first problem only, is https://doi.org/10.5281/zenodo.24642194). See also [`CITATION.cff`](CITATION.cff).
+Goldstick, D. I. (2026). *Lean 4 Verification of Xu and Wang's Counterexample to the Convergence of Three-Block ADMM with an Identity Third Block*. Zenodo. https://doi.org/10.5281/zenodo.24642193 (all versions; v1.1.0 is https://doi.org/10.5281/zenodo.24658161, and v1.0.0, with the first problem only, is https://doi.org/10.5281/zenodo.24642194). See also [`CITATION.cff`](CITATION.cff).
 
 ## Credits and AI use
 
