@@ -1,0 +1,42 @@
+{
+  "upload_type": "software",
+  "title": "Lean 4 Verification of Xu and Wang's Counterexample to the Convergence of Three-Block ADMM with an Identity Third Block",
+  "version": "1.0.0",
+  "publication_date": "2026-11-28",
+  "creators": [
+    {
+      "name": "Goldstick, David I.",
+      "orcid": "0009-0000-3722-2887"
+    }
+  ],
+  "description": "<p>A machine-checked Lean 4 proof of Theorem 2.1 of Xu and Wang, <em>AI-Assisted Discovery and Construction of a Counterexample to the Convergence of Three-Block ADMM with the Identity Matrix as Its Third Constraint Block</em> (<a href=\"https://arxiv.org/abs/2608.14396\">arXiv:2608.14396</a>). On an explicit quadratic program, minimise ½xᵀQ₁x + ½yᵀQ₂y subject to x + y + z = b̄ and z ≥ 0, with x, y, z in ℝ², positive definite Q₁ and Q₂ and rational data, the direct extension of the alternating direction method of multipliers (ADMM) to three blocks, with penalty parameter 1, has a periodic sequence of minimal period 66 that never reaches the solution. So the method can fail to converge even when the first two objective blocks are strongly convex quadratics and every block of the constraint is the identity.</p><p><strong>What is new.</strong> The counterexample is Xu and Wang's; the paper checks it with exact rational arithmetic in conventional programs and says its certificates have not yet been translated into formal proofs. This is a formal proof. A sweep of the method is defined by its three minimisations, and the closed forms of the steps, with the uniqueness of each minimiser, are proved from that definition. The Lean kernel then runs the 66 sweeps in exact rational arithmetic on a starting state whose coordinates have numerators of about 1,140 digits, and checks that the 66 states are distinct. The data are proved to be those of the paper's formulas, and the sign word and margin of the projections stated in the theorem are checked as well. Not included: uniqueness of the KKT point, and the paper's Sections 3 and 4.</p><p><strong>Verification.</strong> Builds with Lean v4.36.0 and Mathlib fc4f59e, with no sorry, no native_decide and only the standard axioms propext, Classical.choice and Quot.sound.</p><p><strong>Credit and AI use.</strong> The counterexample is Kenan Xu's and Xiangfeng Wang's. This formalization was produced with Claude (Anthropic) in Claude Code, using the model Claude Fable 5.2, under the direction of David I. Goldstick, who is responsible for this record.</p>",
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "ADMM",
+    "alternating direction method of multipliers",
+    "convex optimization",
+    "quadratic programming",
+    "counterexample",
+    "Mathlib"
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "relation": "cites",
+      "identifier": "arXiv:2608.14396",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "relation": "requires",
+      "identifier": "https://github.com/leanprover-community/mathlib4",
+      "resource_type": "software"
+    }
+  ],
+  "references": [
+    "Xu, K., Wang, X. (2026). AI-Assisted Discovery and Construction of a Counterexample to the Convergence of Three-Block ADMM with the Identity Matrix as Its Third Constraint Block. arXiv:2608.14396. https://arxiv.org/abs/2608.14396",
+    "Chen, C., He, B., Ye, Y., Yuan, X. (2016). The direct extension of ADMM for multi-block convex minimization problems is not necessarily convergent. Math. Program. 155(1–2), 57–79.",
+    "The mathlib Community (2020). The Lean mathematical library. In Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367–381. https://doi.org/10.1145/3372885.3373824"
+  ]
+}

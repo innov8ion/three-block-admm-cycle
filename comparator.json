@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ThreeBlockADMM.F_pos",
+    "ThreeBlockADMM.G_pos",
+    "ThreeBlockADMM.exists_solution",
+    "ThreeBlockADMM.exists_isStep",
+    "ThreeBlockADMM.isStep_unique",
+    "ThreeBlockADMM.exists_periodic_isADMMSeq",
+    "ThreeBlockADMM.not_forall_isADMMSeq_tendsto"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

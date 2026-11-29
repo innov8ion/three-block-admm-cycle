@@ -1,0 +1,243 @@
+module
+
+public import ThreeBlockADMM.Paper
+
+/-!
+# Direct three-block ADMM with an identity third block can fail to converge
+
+For the quadratic program of `ThreeBlockADMM.Defs` (Xu and Wang, arXiv:2608.14396):
+
+* the objective is strongly convex in `(x, y)` (`F_pos`, `G_pos`), and the problem has a solution,
+  which is a fixed point of the ADMM sweep (`kkt_optimal`, `isStep_kkt`);
+* a sweep is uniquely determined by the current state (`isStep_unique`);
+* the ADMM sequence started at the rational state `w0` is periodic with minimal period `66`
+  (`seq_periodic`, `seq_injOn`) and never at the solution (`seq_ne_kkt`), so it does not converge
+  (`not_tendsto_seq`).
+
+`exists_periodic_isADMMSeq` and `not_forall_isADMMSeq_tendsto` state the conclusion without the
+auxiliary definitions.
+-/
+
+@[expose] public section
+
+namespace ThreeBlockADMM
+
+open Filter Topology
+
+/-! ### Strict convexity and the solution -/
+
+theorem q1_pd : 0 < (q1a : ℝ) ∧ 0 < (q1a : ℝ) * (q1c : ℝ) - (q1b : ℝ) ^ 2 := by
+  constructor <;> norm_num [q1a, q1b, q1c]
+
+theorem q2_pd : 0 < (q2a : ℝ) ∧ 0 < (q2a : ℝ) * (q2c : ℝ) - (q2b : ℝ) ^ 2 := by
+  constructor <;> norm_num [q2a, q2b, q2c]
+
+/-- `Q₁` is positive definite, so `F` is strongly convex. -/
+theorem F_pos (x : V) (hx : x ≠ 0) : 0 < F x := by
+  have hnn := quad_nonneg q1_pd.1 q1_pd.2 x.1 x.2
+  have hne : (q1a : ℝ) * x.1 ^ 2 + 2 * (q1b : ℝ) * x.1 * x.2 + (q1c : ℝ) * x.2 ^ 2 ≠ 0 := by
+    intro h
+    obtain ⟨h1, h2⟩ := quad_eq_zero q1_pd.1 q1_pd.2 h
+    exact hx (Prod.ext h1 h2)
+  unfold F
+  have := lt_of_le_of_ne hnn (Ne.symm hne)
+  linarith
+
+/-- `Q₂` is positive definite, so `G` is strongly convex. -/
+theorem G_pos (y : V) (hy : y ≠ 0) : 0 < G y := by
+  have hnn := quad_nonneg q2_pd.1 q2_pd.2 y.1 y.2
+  have hne : (q2a : ℝ) * y.1 ^ 2 + 2 * (q2b : ℝ) * y.1 * y.2 + (q2c : ℝ) * y.2 ^ 2 ≠ 0 := by
+    intro h
+    obtain ⟨h1, h2⟩ := quad_eq_zero q2_pd.1 q2_pd.2 h
+    exact hy (Prod.ext h1 h2)
+  unfold G
+  have := lt_of_le_of_ne hnn (Ne.symm hne)
+  linarith
+
+/-- The KKT point `(x⋆, y⋆, z⋆, λ⋆)`, with rational coordinates. -/
+def kktQ : StateQ := (xs, ys, (0, 1), (-1, 0))
+
+/-- The KKT point. -/
+noncomputable def kkt : State := castSt kktQ
+
+theorem stepQ_kktQ : stepQ kktQ = kktQ := by decide +kernel
+
+/-- The KKT point is a fixed point of the sweep. -/
+theorem isStep_kkt : IsStep kkt kkt := by
+  rw [isStep_iff]
+  unfold kkt
+  rw [stepR_cast, stepQ_kktQ]
+
+/-- The KKT point is feasible. -/
+theorem kkt_feasible : Nonneg kkt.2.2.1 ∧ res kkt.1 kkt.2.1 kkt.2.2.1 = 0 := by
+  refine ⟨by constructor <;> norm_num [kkt, castSt, kktQ, xs, ys], ?_⟩
+  ext <;> norm_num [res, bbar, kkt, castSt, kktQ, xs, ys, b1, b2]
+
+/-- The KKT point solves the problem: every feasible point has an objective value at least as
+large. -/
+theorem kkt_optimal (x y z : V) (hz : Nonneg z) (hres : res x y z = 0) :
+    F kkt.1 + G kkt.2.1 ≤ F x + G y := by
+  have h1 : x.1 + y.1 + z.1 = (b1 : ℝ) := by
+    have := congrArg Prod.fst hres
+    simp only [res, bbar, Prod.fst_add, Prod.fst_sub, Prod.fst_zero] at this
+    linarith
+  have h2 : x.2 + y.2 + z.2 = (b2 : ℝ) := by
+    have := congrArg Prod.snd hres
+    simp only [res, bbar, Prod.snd_add, Prod.snd_sub, Prod.snd_zero] at this
+    linarith
+  have a := quad_nonneg q1_pd.1 q1_pd.2 (x.1 - kkt.1.1) (x.2 - kkt.1.2)
+  have b := quad_nonneg q2_pd.1 q2_pd.2 (y.1 - kkt.2.1.1) (y.2 - kkt.2.1.2)
+  have key : F x + G y - (F kkt.1 + G kkt.2.1) =
+      ((q1a : ℝ) * (x.1 - kkt.1.1) ^ 2 + 2 * (q1b : ℝ) * (x.1 - kkt.1.1) * (x.2 - kkt.1.2) +
+          (q1c : ℝ) * (x.2 - kkt.1.2) ^ 2) / 2 +
+        ((q2a : ℝ) * (y.1 - kkt.2.1.1) ^ 2 + 2 * (q2b : ℝ) * (y.1 - kkt.2.1.1) * (y.2 - kkt.2.1.2) +
+          (q2c : ℝ) * (y.2 - kkt.2.1.2) ^ 2) / 2 + z.1 := by
+    have e1 : z.1 = (b1 : ℝ) - x.1 - y.1 := by linarith
+    have e2 : z.2 = (b2 : ℝ) - x.2 - y.2 := by linarith
+    rw [e1]
+    simp only [F, G, kkt, castSt, kktQ, xs, ys]
+    norm_num [q1a, q1b, q1c, q2a, q2b, q2c, b1]
+    ring
+  have hz1 := hz.1
+  linarith
+
+/-- The problem has a solution. -/
+theorem exists_solution : ∃ x y z : V, Nonneg z ∧ res x y z = 0 ∧
+    ∀ x' y' z' : V, Nonneg z' → res x' y' z' = 0 → F x + G y ≤ F x' + G y' :=
+  ⟨kkt.1, kkt.2.1, kkt.2.2.1, kkt_feasible.1, kkt_feasible.2, kkt_optimal⟩
+
+/-! ### Uniqueness of the sweep -/
+
+/-- A sweep is uniquely determined by the current state. -/
+theorem isStep_unique {w w₁ w₂ : State} (h₁ : IsStep w w₁) (h₂ : IsStep w w₂) : w₁ = w₂ := by
+  rw [isStep_iff] at h₁ h₂
+  rw [h₁, h₂]
+
+/-- Every state has a next state. -/
+theorem exists_isStep (w : State) : ∃ w', IsStep w w' := ⟨stepR w, isStep_stepR w⟩
+
+/-! ### The periodic sequence -/
+
+/-- The ADMM sequence started at `w0`. -/
+noncomputable def seq (k : ℕ) : State := castSt (stepQ^[k] w0)
+
+theorem seq_succ (k : ℕ) : seq (k + 1) = stepR (seq k) := by
+  unfold seq
+  rw [Function.iterate_succ_apply', stepR_cast]
+
+/-- `seq` is generated by direct three-block ADMM. -/
+theorem isADMMSeq_seq : IsADMMSeq seq := fun k => (isStep_iff _ _).2 (seq_succ k)
+
+/-- The initial `z` is non-negative. -/
+theorem seq_zero_nonneg : Nonneg (seq 0).2.2.1 := by
+  have h := w0_nonneg
+  constructor
+  · show (0 : ℝ) ≤ ((w0z1 : ℚ) : ℝ)
+    exact_mod_cast h.1
+  · show (0 : ℝ) ≤ ((w0z2 : ℚ) : ℝ)
+    exact_mod_cast h.2
+
+/-- The sequence has period `66`. -/
+theorem seq_periodic (k : ℕ) : seq (k + 66) = seq k := by
+  unfold seq
+  rw [Function.iterate_add_apply, stepQ_iterate_w0]
+
+/-- The `66` states of one period are distinct, so `66` is the minimal period. -/
+theorem seq_injOn : ∀ i < 66, ∀ j < 66, seq i = seq j → i = j := by
+  intro i hi j hj h
+  have h' : stepQ^[i] w0 = stepQ^[j] w0 := castSt_injective h
+  have hlen : orbit.length = 66 := List.length_iterate _ _ _
+  have hi' : i < orbit.length := by rw [hlen]; exact hi
+  have hj' : j < orbit.length := by rw [hlen]; exact hj
+  have e : orbit[i] = orbit[j] := by
+    simp only [orbit, List.getElem_iterate]
+    exact h'
+  exact (orbit_nodup.getElem_inj_iff).1 e
+
+theorem seq_mul (n : ℕ) : seq (66 * n) = seq 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [Nat.mul_succ, seq_periodic, ih]
+
+theorem seq_mul_add_one (n : ℕ) : seq (66 * n + 1) = seq 1 := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have e : 66 * (n + 1) + 1 = 66 * n + 1 + 66 := by ring
+    rw [e, seq_periodic, ih]
+
+/-- The sequence does not converge. -/
+theorem not_tendsto_seq : ¬ ∃ l : State, Tendsto seq atTop (𝓝 l) := by
+  rintro ⟨l, hl⟩
+  have hm : Tendsto (fun n : ℕ => 66 * n) atTop atTop :=
+    tendsto_atTop_mono (fun n => by show n ≤ 66 * n; omega) tendsto_id
+  have hm1 : Tendsto (fun n : ℕ => 66 * n + 1) atTop atTop :=
+    tendsto_atTop_mono (fun n => by show n ≤ 66 * n + 1; omega) tendsto_id
+  have h0 : Tendsto (fun n : ℕ => seq (66 * n)) atTop (𝓝 l) := hl.comp hm
+  have h1 : Tendsto (fun n : ℕ => seq (66 * n + 1)) atTop (𝓝 l) := hl.comp hm1
+  simp only [seq_mul] at h0
+  simp only [seq_mul_add_one] at h1
+  have e0 : seq 0 = l := tendsto_nhds_unique tendsto_const_nhds h0
+  have e1 : seq 1 = l := tendsto_nhds_unique tendsto_const_nhds h1
+  have := seq_injOn 0 (by norm_num) 1 (by norm_num) (e0.trans e1.symm)
+  omega
+
+/-- Consecutive states of the sequence differ. -/
+theorem seq_ne_succ (k : ℕ) : seq k ≠ seq (k + 1) := by
+  intro h
+  have hc : ∀ j, seq (k + j) = seq k := by
+    intro j
+    induction j with
+    | zero => rfl
+    | succ j ih => rw [← Nat.add_assoc, seq_succ, ih, ← seq_succ, ← h]
+  have e0 : seq 0 = seq k := by
+    have := hc (65 * k)
+    rwa [show k + 65 * k = 66 * k by ring, seq_mul] at this
+  have e1 : seq 1 = seq k := by
+    have := hc (65 * k + 1)
+    rwa [show k + (65 * k + 1) = 66 * k + 1 by ring, seq_mul_add_one] at this
+  have := seq_injOn 0 (by norm_num) 1 (by norm_num) (e0.trans e1.symm)
+  omega
+
+/-- No state of the sequence is a fixed point of the sweep. In particular the sequence never
+visits the KKT point. -/
+theorem not_isStep_seq_self (k : ℕ) : ¬ IsStep (seq k) (seq k) := by
+  intro h
+  rw [isStep_iff, ← seq_succ] at h
+  exact seq_ne_succ k h
+
+theorem seq_ne_kkt (k : ℕ) : seq k ≠ kkt := fun h => not_isStep_seq_self k (h ▸ isStep_kkt)
+
+/-- Any ADMM sequence with the same initial `(y, z, λ)` is `seq` from the first sweep on. -/
+theorem eq_seq_of_isADMMSeq {w : ℕ → State} (hw : IsADMMSeq w) (h0 : (w 0).2 = (seq 0).2) :
+    ∀ k, w (k + 1) = seq (k + 1) := by
+  intro k
+  induction k with
+  | zero =>
+    have h := (isStep_iff _ _).1 (hw 0)
+    rw [h, seq_succ]
+    simp only [stepR, h0]
+  | succ k ih =>
+    have h := (isStep_iff _ _).1 (hw (k + 1))
+    rw [h, ih, ← seq_succ]
+
+/-! ### The conclusion -/
+
+/-- **Xu and Wang (2026), Theorem 2.1.** For this problem there is a sequence generated by direct
+three-block ADMM, from an initial `z ≥ 0`, that is periodic with minimal period `66` and never
+at a fixed point of the sweep. -/
+theorem exists_periodic_isADMMSeq :
+    ∃ w : ℕ → State, IsADMMSeq w ∧ Nonneg (w 0).2.2.1 ∧ (∀ k, w (k + 66) = w k) ∧
+      (∀ i < 66, ∀ j < 66, w i = w j → i = j) ∧ ∀ k, ¬ IsStep (w k) (w k) :=
+  ⟨seq, isADMMSeq_seq, seq_zero_nonneg, seq_periodic, seq_injOn, not_isStep_seq_self⟩
+
+/-- **Direct three-block ADMM with an identity third block can fail to converge**, even when the
+first two objective blocks are strongly convex quadratics: not every ADMM sequence for this
+problem converges. -/
+theorem not_forall_isADMMSeq_tendsto :
+    ¬ ∀ w : ℕ → State, IsADMMSeq w → ∃ l : State, Tendsto w atTop (𝓝 l) :=
+  fun h => not_tendsto_seq (h seq isADMMSeq_seq)
+
+end ThreeBlockADMM
+
+end
