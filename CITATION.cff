@@ -6,6 +6,7 @@ authors:
   - family-names: "Goldstick"
     given-names: "David I."
     orcid: "https://orcid.org/0009-0000-3722-2887"
+doi: "10.5281/zenodo.24642193"
 repository-code: "https://github.com/innov8ion/three-block-admm-cycle"
 license: Apache-2.0
 version: "1.0.0"
