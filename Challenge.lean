@@ -128,15 +128,20 @@ theorem not_forall_isADMMSeq_tendsto :
 end ThreeBlockADMM
 
 /-!
-## The second problem: failure from an open set of starting points
+## A second quadratic program, on which ADMM fails from an open set of starting points
 
-Proposition 4.1 of the same paper gives a second quadratic program, with `x, y, z` in `ℝ³`,
+The problem of Xu and Wang (arXiv:2608.14396, equations (4.1) and (4.3)) is
 
 `minimise ½ xᵀQₓx + c₁ᵀx + ½ yᵀQᵧy + c₂ᵀy  subject to  A x + B y + z = b,  z ≥ 0`,
 
-on which direct three-block ADMM has a cycle of period `23` that attracts every sequence started
-in an open set. The definitions below are those of `ThreeBlockADMM.Attract.Defs`, restated
-verbatim.
+with `x, y, z` in `ℝ³` and explicit rational `A`, `B`, `Qₓ`, `Qᵧ` (the last two positive definite),
+`b`, `c₁` and `c₂`. The third block of the constraint is the identity.
+
+With the penalty parameter `1`, the augmented Lagrangian is
+`L(x, y, z, λ) = ½ xᵀQₓx + c₁ᵀx + ½ yᵀQᵧy + c₂ᵀy - λᵀr + ½ ‖r‖²`, where `r = A x + B y + z - b`,
+for `z ≥ 0`. One sweep of direct three-block ADMM minimises `L` over `x`, then over `y`, then over
+`z ≥ 0`, and then sets `λ⁺ = λ - r` (`IsStep`). An ADMM sequence is a sequence of states each
+obtained from the previous one by a sweep (`IsADMMSeq`).
 -/
 
 namespace ThreeBlockADMM.Attract
@@ -286,9 +291,13 @@ theorem exists_attracting_cycle :
 /-!
 ## The second problem with three identity blocks
 
-In the variables `u = A x` and `w = B y` the second problem has three identity blocks
-(Corollary 4.2 of the paper), and the same conclusions hold. The definitions below are those of
-`ThreeBlockADMM.Attract.IdentityDefs`, restated verbatim.
+In the variables `u = A x` and `w = B y`, the second problem is
+
+`minimise F(A⁻¹ u) + G(B⁻¹ w)  subject to  u + w + z = b,  z ≥ 0`,
+
+a quadratic program in which every block of the constraint is the identity (Xu and Wang,
+arXiv:2608.14396, Corollary 4.2). `matAinv` and `matBinv` are the inverses of `A` and `B`. The
+augmented Lagrangian `LI`, the sweep `IsStepI` and the sequences `IsADMMSeqI` are defined as before.
 -/
 
 /-- The inverse of `A`. -/

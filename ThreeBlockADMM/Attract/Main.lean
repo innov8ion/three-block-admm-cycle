@@ -5,7 +5,7 @@ public import ThreeBlockADMM.Attract.Orbit
 /-!
 # Direct three-block ADMM fails to converge from an open set of starting points
 
-For the quadratic program of `ThreeBlockADMM.Attract.Defs` (Xu and Wang, arXiv:2608.14396,
+For the quadratic program of `ThreeBlockADMM.Defs` (Xu and Wang, arXiv:2608.14396,
 Proposition 4.1):
 
 * `Qₓ` and `Qᵧ` are positive definite (`Qx_pos`, `Qy_pos`), and the problem has a solution, which is

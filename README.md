@@ -105,19 +105,18 @@ The numbers of this part have about 1,900 digits. All of its kernel checks toget
 | --- | --- |
 | `Challenge.lean` | The statements to audit: the definitions and the 23 theorems, Mathlib imports only |
 | `Solution.lean` | Re-exports the proved theorems; `comparator.json` checks them against `Challenge.lean` |
-| `ThreeBlockADMM/Defs.lean` | The problem, the augmented Lagrangian, `IsStep`, `IsADMMSeq` |
+| `ThreeBlockADMM/Defs.lean` | The definitions of all three problems: the augmented Lagrangians, `IsStep`, `IsADMMSeq` and their counterparts, in the order of `Challenge.lean` |
 | `ThreeBlockADMM/Quadratic.lean` | Minimisers of a positive definite quadratic in two variables, and the projection onto `[0, ∞)` |
 | `ThreeBlockADMM/Step.lean` | The closed form of a sweep, over ℝ and over ℚ |
 | `ThreeBlockADMM/Orbit.lean` | Generated: the periodic point and the kernel checks |
 | `ThreeBlockADMM/Paper.lean` | The data against the paper's formulas; the sign word and the margin |
 | `ThreeBlockADMM/Main.lean` | The seven theorems for the first problem |
-| `ThreeBlockADMM/Attract/Defs.lean` | The second problem, `IsStep`, `IsADMMSeq` |
 | `ThreeBlockADMM/Attract/Quadratic.lean`, `Step.lean` | Positive definite forms in three variables; the closed form of a sweep, over ℝ, over ℚ and over any rational vector space |
 | `ThreeBlockADMM/Attract/Forms.lean` | Affine forms, the sweep on them, the ellipsoid, the sign margins |
 | `ThreeBlockADMM/Attract/Lyapunov.lean`, `Contract.lean`, `Cycle.lean` | Quadratic forms of rational matrices, the contraction check, one period and all periods |
 | `ThreeBlockADMM/Attract/Consts.lean`, `Dominance.lean`, `Orbit.lean` | Generated: the inverse matrices, the diagonal dominance lemma, the periodic point and the kernel checks |
 | `ThreeBlockADMM/Attract/Main.lean` | The eight theorems for the second problem |
-| `ThreeBlockADMM/Attract/IdentityDefs.lean`, `Identity.lean` | The second problem with three identity blocks, and the same eight theorems for it |
+| `ThreeBlockADMM/Attract/Identity.lean` | The change of variables to three identity blocks, and the same eight theorems for that problem |
 | `gen/consts.py`, `gen/emit.py` | The generator of `Orbit.lean` |
 | `gen/consts23.py`, `gen/emit23.py` | The generator of the three generated modules of `Attract` |
 | `formalization.yaml` | Sources, authorship and AI use, in the [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) format |

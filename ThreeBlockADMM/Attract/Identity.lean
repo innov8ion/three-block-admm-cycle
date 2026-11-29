@@ -1,13 +1,12 @@
 module
 
 public import ThreeBlockADMM.Attract.Main
-public import ThreeBlockADMM.Attract.IdentityDefs
 
 /-!
 # The attracting cycle with three identity blocks
 
 The linear change of variables `(x, y, z, λ) ↦ (A x, B y, z, λ)` maps the sweeps of the problem of
-`ThreeBlockADMM.Attract.Defs` to the sweeps of the problem with three identity blocks
+`ThreeBlockADMM.Defs` to the sweeps of the problem with three identity blocks
 (`isStepI_iff`), and it is a homeomorphism of the states. So every theorem of
 `ThreeBlockADMM.Attract.Main` holds for the problem with three identity blocks as well
 (Xu and Wang, arXiv:2608.14396, Corollary 4.2).
