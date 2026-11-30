@@ -2,6 +2,8 @@
 
 A machine-checked Lean 4 proof of Theorem 2.1, Proposition 4.1 and Corollary 4.2 of Kenan Xu and Xiangfeng Wang, [*AI-Assisted Discovery and Construction of a Counterexample to the Convergence of Three-Block ADMM with the Identity Matrix as Its Third Constraint Block*](https://arxiv.org/abs/2608.14396) (arXiv:2608.14396, 2026).
 
+**Registered on Palomar** as [PALOMAR-2026-11-30-000022](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-30-000022&version=1): version 1 is release v1.1.0 (commit `38db56e`, Theorem 2.1, Proposition 4.1 and Corollary 4.2). It was registered after Palomar's mechanical verification with `lake comparator` and its automated review of the statements.
+
 The alternating direction method of multipliers (ADMM) converges for two blocks of variables. Its direct extension to three blocks can diverge (Chen, He, Ye and Yuan, 2016), but, as Xu and Wang note, the examples of that paper do not have the identity as the third block of the constraint. That case arises whenever an inequality constraint is rewritten with a slack variable, and Xu and Wang say it was unresolved. Xu and Wang give a quadratic program
 
 > minimise ½ xᵀQ₁x + ½ yᵀQ₂y subject to x + y + z = b̄, z ≥ 0,
